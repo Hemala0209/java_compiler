@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online Java Compiler</title>
+
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- CodeMirror -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+<style>
+/* Your full CSS from your code (same as above) */
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Inter', sans-serif; display:flex; flex-direction:column; align-items:center; min-height:100vh; background:#F5F5F5; }
+/* Heading */
+.page-heading { width:95%; max-width:1500px; margin:18px auto 12px; display:flex; align-items:center; gap:12px; font-size:48px; font-weight:700; letter-spacing:0.6px;}
+.page-heading i { font-size:64px; color:#ff9f1c; font-weight:900; filter: drop-shadow(0 0 6px rgba(255,159,28,0.9)) drop-shadow(0 0 14px rgba(255,159,28,0.6));}
+.page-heading span { background: linear-gradient(90deg, #1e3a8a, #2563eb); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+.page-heading::after { content:""; display:block; height:4px; width:140px; margin-top:8px; background: linear-gradient(90deg, #2563eb, #38bdf8); border-radius:2px; }
+/* Container */
+.container {
+    width: 95%;
+    max-width: 1500px;
+    height: 85vh;
+    background: rgba(35, 39, 48, 0.9); /* slightly lighter dark */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 10px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6); /* soft shadow */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.top-bar { height:55px; background:#2a2e35; display:flex; align-items:center; padding:0 18px; border-bottom:1px solid #3a3f47;}
+.file-name { font-weight:600; color:#f1f5f9; font-size:18px;}
+.top-actions { margin-left:auto;}
+button { padding:10px 22px; font-size:16px; border-radius:6px; cursor:pointer;}
+.run-btn { background:#2563eb; border:none; color:#fff; font-weight:600; font-size:18px;}
+.run-btn:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 6px 18px rgba(37,99,235,0.5);}
+.main { flex:1; display:flex;}
+.editor-section { flex:1; border-right:1px solid #333;}
+.CodeMirror { height:100%; font-size:20px;}
+.output-section { flex:1; display:flex; flex-direction:column;}
+.output-header { height:50px; background:#2a2e35; display:flex; align-items:center; padding:0 16px; border-bottom:1px solid #3a3f47;}
+.output-header span { font-weight:600; color:#f1f5f9; font-size:17px;}
+.output-header button { margin-left:auto; background:transparent; border:1px solid #666; color:#fff;}
+.output-header button:hover { background:#3a3f47;}
+#output { flex:1; background:#1b1f27; padding:16px; font-family:monospace; font-size:18px; color:#00ff90; white-space:pre-wrap; overflow-y:auto;}
+@media (max-width:768px){.container{height:auto;}.main{flex-direction:column;}.editor-section{border-right:none; border-bottom:1px solid #333;}}
+</style>
+</head>
+<body>
+
+<div class="page-heading">
+    <i class="fa-brands fa-java"></i>
+    <span>Java Compiler</span>
+</div>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="file-name">Main.java</div>
+        <div class="top-actions">
+            <button class="run-btn" id="runBtn"><i class="fas fa-play"></i> Run</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="editor-section">
+<textarea id="code">
+// Online Java Compiler
+// Use this editor to write, compile and run your Java code online
+class Main {
+    public static void main(String[] args) {
+        System.out.println("Welcome to Java Compiler!");
+    }
+}</textarea>
+        </div>
+
+        <div class="output-section">
+            <div class="output-header">
+                <span>Output</span>
+                <button id="clearBtn">Clear</button>
+            </div>
+            <div id="output"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+<script>
+const editor = CodeMirror.fromTextArea(document.getElementById("code"), {
+    lineNumbers: true,
+    mode: "text/x-java",
+    theme: "material-darker",
+    indentUnit: 4,
+    matchBrackets: true
+});
+
+const output = document.getElementById("output");
+
+document.getElementById("runBtn").addEventListener("click", async () => {
+    output.textContent = "Running...";
+    try {
+        const res = await fetch("/execute", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: editor.getValue() })
+        });
+        const data = await res.json();
+        output.textContent = data.output || "No output";
+    } catch (err) {
+        output.textContent = "Error: " + err.message;
+    }
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    output.textContent = "";
+});
+</script>
+</body>
+</html>
